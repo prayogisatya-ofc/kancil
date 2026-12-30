@@ -1,0 +1,37 @@
+[package]
+name = "kancil"
+version = "1.0.0"
+edition = "2021"
+description = "API client ringan yang membaca dan menulis collection Bruno, dengan Git di dalamnya"
+license = "MIT"
+build = "build.rs"
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "wayland", "x11", "clipboard", "links", "system_fonts"] }
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml_ng = "0.10"
+reqwest = { version = "0.13.6", default-features = false, features = ["rustls-no-provider", "http2", "charset", "system-proxy", "cookies", "gzip", "brotli", "deflate", "socks"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio = { version = "1", default-features = false, features = ["rt", "net", "time", "sync", "macros", "io-util"] }
+rquickjs = { version = "0.15", default-features = false, features = ["std"] }
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+ring = "0.17"
+base64 = "0.22"
+md5 = "0.8"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 1
+debug = 0

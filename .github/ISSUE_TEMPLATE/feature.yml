@@ -1,0 +1,13 @@
+name: Usulan fitur
+description: Ada ide buat Kancil
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Kamu lagi mau ngapain, dan apa yang bikin susah?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idenya

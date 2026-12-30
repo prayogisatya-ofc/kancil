@@ -1,0 +1,55 @@
+# Builds all packages and prepares a draft release. Nothing is public until
+# someone opens the draft and publishes it.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without v, for example 1.0.0'
+        required: true
+        type: string
+permissions:
+  contents: read
+env:
+  VERSION: ${{ inputs.version }}
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo build --release --locked
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static # no separate Visual C++ runtime needed
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: target/release/kancil.exe, if-no-files-found: error }
+  draft:
+    needs: windows
+    runs-on: ubuntu-22.04 # the oldest supported system, so that the program starts there too
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the version
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a version: use 1.2.3"; exit 1; }
+          grep -qx "version = \"$VERSION\"" Cargo.toml || { echo "::error::Cargo.toml has another version"; exit 1; }
+          scripts/notes.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "::error::v$VERSION exists already"; exit 1; fi
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis
+      - run: cargo test --locked
+      - uses: actions/download-artifact@v7
+        with: { name: windows, path: windows }
+      - run: scripts/package.sh windows/kancil.exe
+      - name: All packages are there
+        run: test "$(ls dist | wc -l)" = 6
+      - name: Install, start and remove the package
+        run: |
+          for system in ubuntu:22.04 ubuntu:24.04 debian:12; do
+            docker run --rm -v "$PWD/dist:/dist:ro" -v "$PWD/tests/desktop/install.sh:/t.sh:ro" "$system" bash /t.sh "/dist/kancil_${VERSION}_amd64.deb"
+          done
+      - name: Draft
+        run: gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Kancil $VERSION" --notes-file "$RUNNER_TEMP/notes.md" dist/*

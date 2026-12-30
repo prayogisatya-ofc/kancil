@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kancil
+GenericName=API Client
+Comment=API client ringan untuk collection Bruno
+Exec=kancil %f
+Icon=kancil
+Terminal=false
+Categories=Development;
+Keywords=api;http;rest;graphql;bruno;request;git;
+StartupWMClass=kancil
