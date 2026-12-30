@@ -2,7 +2,7 @@
 
 ## Not verified
 
-- **Windows.** The program and the installer have only run under Wine. Nothing ran on Windows 10 or 11, and Git was not tested there at all.
+- **Windows.** The tests run on GitHub's Windows machines, but nobody has used the window or the installer on Windows 10 or 11 yet. Both ran under Wine only, and Git was not tried there.
 - **Real graphics hardware, high-DPI screens and Wayland.** All desktop runs used a virtual X display without a GPU.
 - **Publishing to GitHub.** Push, pull and login were tested against a local Git server with password login. The button that creates a repository on GitHub has not run against GitHub.
 

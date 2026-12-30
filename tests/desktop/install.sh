@@ -4,7 +4,7 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends xvfb xdotool >/dev/null 2>&1
+apt-get install -y -qq --no-install-recommends xvfb xauth xdotool >/dev/null 2>&1
 apt-get install -y -qq --no-install-recommends "$1" >/dev/null 2>&1
 . /etc/os-release; echo "$PRETTY_NAME"
 useradd -m tester
